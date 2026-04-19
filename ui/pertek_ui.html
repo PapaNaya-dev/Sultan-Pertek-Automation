@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sultan Pertek Dashboard v6.3</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #00f2ff;
+            --accent-glow: rgba(0, 242, 255, 0.4);
+            --bg: #05070a;
+            --text: #e6edf3;
+            --text-dim: #8b949e;
+            --success: #3fb950;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 14px;
+            font-size: 13px;
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(0, 242, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(255, 0, 255, 0.05) 0%, transparent 50%);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        .header {
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 600;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            margin-top: 3px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .st {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .grp {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 4px;
+        }
+
+        .full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+        }
+
+        input,
+        textarea {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            padding: 6px 8px;
+            color: #fff;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: inherit;
+            font-size: 0.75rem;
+        }
+
+        /* Custom Dropdown */
+        .dropdown-wrap {
+            position: relative;
+        }
+
+        .dropdown-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            padding: 6px 8px;
+            color: #fff;
+            font-size: 0.8rem;
+            width: 100%;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dropdown-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .dropdown-btn .arrow {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+        }
+
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #111318;
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            margin-top: 2px;
+        }
+
+        .dropdown-list.open {
+            display: block;
+        }
+
+        .dropdown-search {
+            width: 100%;
+            padding: 6px 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            border-bottom: 1px solid var(--glass-border);
+            color: #fff;
+            font-size: 0.75rem;
+            outline: none;
+        }
+
+        .dropdown-item {
+            padding: 6px 8px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .dropdown-item:hover {
+            background: rgba(0, 242, 255, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 7px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-main {
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+        }
+
+        .btn-main:hover {
+            box-shadow: 0 4px 16px rgba(0, 210, 255, 0.4);
+        }
+
+        .btn-sub {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-dim);
+        }
+
+        .btn-sub:hover {
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: #fff;
+            padding: 7px 16px;
+            border-radius: 5px;
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+            font-size: 0.75rem;
+        }
+
+        .help {
+            background: rgba(0, 242, 255, 0.04);
+            border: 1px dashed rgba(0, 242, 255, 0.2);
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .help code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 1px 4px;
+            border-radius: 2px;
+            color: var(--accent);
+            font-family: Consolas, monospace;
+            font-size: 0.65rem;
+        }
+
+        .preview {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            padding: 6px;
+            margin-top: 6px;
+            font-size: 0.55rem;
+            font-family: Consolas, monospace;
+            color: var(--accent);
+            max-height: 60px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            display: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>SULTAN PERTEK v6.3</h1>
+        <div class="sub">by @erichosang — DXF Native + Escape Aware</div>
+    </div>
+
+    <div class="help">
+        <b>Cara Pakai:</b> Isi form → klik <b>Salin LISP</b> → di AutoCAD: <code>Ctrl+V</code> → Enter<br>
+        Perintah di AutoCAD: <code>PICKCOORDS</code> <code>SYNCVP</code> <code>BROWSEQR</code> <code>AUTOGRID</code>
+        <code>BATCHPLOT</code>
+    </div>
+
+    <!-- DATA ADMINISTRASI -->
+    <div class="card">
+        <div class="st">📝 Data Administrasi</div>
+        <div class="grid">
+            <div class="grp"><label>Nomor Pertek</label><input id="tag_NO_PERTEK"></div>
+            <div class="grp"><label>Tanggal Pertek</label><input id="tag_TGL_PERTEK"></div>
+            <div class="grp"><label>Kecamatan</label><input id="tag_KECAMATAN"></div>
+            <div class="grp"><label>Kelurahan</label><input id="tag_KELURAHAN"></div>
+            <div class="grp"><label>No. SKKPR</label><input id="tag_NO_SKKPR"></div>
+            <div class="grp"><label>Tgl. SKKPR</label><input id="tag_TGL_SK"></div>
+            <div class="grp"><label>Nama Pemohon</label><input id="tag_PEMOHON"></div>
+            <div class="grp"><label>Skala Peta</label><input id="tag_SKALA_PETA1"></div>
+            <div class="grp"><label>Luas (m2)</label><input id="tag_LUAS_TANAH"></div>
+        </div>
+    </div>
+
+    <!-- ZONASI RDTR -->
+    <div class="card">
+        <div class="st">🛡️ Zonasi RDTR</div>
+        <div class="grp">
+            <label>Pilih Sub-Zona</label>
+            <div class="dropdown-wrap" id="ddWrap">
+                <div class="dropdown-btn" id="ddBtn" onclick="toggleDropdown()">
+                    <span id="ddLabel">-- Pilih Sub-Zona --</span>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="dropdown-list" id="ddList">
+                    <input class="dropdown-search" id="ddSearch" placeholder="Ketik untuk cari..."
+                        oninput="filterDropdown(this.value)">
+                    <div id="ddItems"></div>
+                </div>
+            </div>
+        </div>
+        <div class="grid" style="margin-top: 8px;">
+            <div class="grp"><label>Zona</label><input id="tag_ZONA" readonly></div>
+            <div class="grp"><label>Kode Zona</label><input id="tag_KODE_ZONA" readonly></div>
+            <div class="grp"><label>Sub Zona</label><input id="tag_SUB_ZONA" readonly></div>
+        </div>
+        <div class="grp" style="margin-top: 6px;">
+            <label>Ketentuan Intensitas Ruang (Poin 5)</label>
+            <textarea id="tag_INTENSITAS_RUANG" rows="4" readonly></textarea>
+        </div>
+        <div class="grp" style="margin-top: 5px;">
+            <label>Ketentuan Tata Bangunan (Poin 6)</label>
+            <textarea id="tag_TATA_BANGUNAN" rows="3" readonly></textarea>
+        </div>
+    </div>
+
+    <!-- PSU -->
+    <div class="card">
+        <div class="st">🏠 Detail PSU</div>
+        <div class="grid">
+            <div class="grp"><label>Tinggi PJU</label><input id="tag_TINGGI_PJU"></div>
+            <div class="grp"><label>Lebar Parit</label><input id="tag_LEBAR_PARIT"></div>
+            <div class="grp"><label>Lebar Jl. Lingk.</label><input id="tag_LEBAR_JALAN_LING"></div>
+            <div class="grp"><label>Jenis TPS</label><input id="tag_JENIS_TPS"></div>
+            <div class="grp"><label>Jenis Septik</label><input id="tag_JENIS_SEPTIK"></div>
+            <div class="grp"><label>Ket. Tanki</label><input id="tag_KETERANGAN_TANKI"></div>
+            <div class="grp"><label>Ket. TPS</label><input id="tag_KETERANGAN_TPS"></div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-main" onclick="runReplace()">🚀 1. Eksekusi Replace Teks</button>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn" style="flex: 1;" onclick="runCmdAuto('AUTOGRID')">🌐 2. Auto Grid</button>
+            <button class="btn" style="flex: 1;" onclick="runCmdAuto('SYNCVP')">📦 3. Sync Viewport</button>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn" style="flex: 1;" onclick="runCmdAuto('BROWSEQR')">📡 4. Insert QR</button>
+            <button class="btn" style="flex: 1;" onclick="runCmdAuto('BATCHPLOT')">🖨️ 5. Plot PDF</button>
+        </div>
+        <div class="preview" id="preview" onclick="selectPreview()"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        // RDTR DATA
+        // ============================================================
+        var RDTR = [
+            { "Zona": "Zona Lindung (PS)", "SubZona": "Zona Perlindungan Setempat (PS)", "IR": "KDB maks 5% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 4 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "Rimba Kota (RTH-1)", "IR": "KDB maks 5% , KLB maks 0.05 , KDH min 95%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "Taman Kota (RTH-2)", "IR": "KDB maks 15% , KLB maks 0.15 , KDH min 85%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "Taman Kecamatan (RTH-3)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "Taman Kelurahan (RTH-4)", "IR": "KDB maks 30% , KLB maks 0.3 , KDH min 70%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter , Jarak bebas antar bangunan 3 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "Taman RW (RTH-5)", "IR": "KDB maks 40% , KLB maks 0.4 , KDH min 60%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter , Jarak bebas antar bangunan 3 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "Pemakaman (RTH-7)", "IR": "KDB maks 30% , KLB maks 0.3 , KDH min 70%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Ruang Terbuka Hijau (RTH)", "SubZona": "RTH Jalur Hijau (RTH-8)", "IR": "KDB maks 5% , KLB maks 0.2% , KDH min 80%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Cagar Budaya (CB)", "SubZona": "Cagar Budaya (CB)", "IR": "KDB maks 50% , KLB maks 0.2 , KDH min 30%", "TB": "-" },
+            { "Zona": "Zona Badan Air (BA)", "SubZona": "Badan Air (BA)", "IR": "KDB maks 5% , KLB maks 0.1 , KDH min 95%", "TB": "TB maks 10 meter" },
+            { "Zona": "Zona Hutan Produksi (KHP)", "SubZona": "Hutan Produksi yang Dapat Dikonversi (HPK)", "IR": "KDB maks 10% , KLB maks 0.1 , KDH min 90%", "TB": "-" },
+            { "Zona": "Zona Perkebunan Rakyat (KR)", "SubZona": "Perkebunan Rakyat (KR)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Pertanian (P)", "SubZona": "Tanaman Pangan (P-1)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Pertanian (P)", "SubZona": "Hortikultura (P-2)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Pertanian (P)", "SubZona": "Perkebunan (P-3)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Pertanian (P)", "SubZona": "Peternakan (P-4)", "IR": "KDB maks 60% , KLB maks 0.6% , KDH min 30%", "TB": "TB maks 8 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Perikanan (IK)", "SubZona": "Perikanan Budi Daya (IK-2)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 4 meter , GSB min rumija + 1 meter" },
+            { "Zona": "Zona Pertambangan (T)", "SubZona": "Pertambangan Mineral Bukan Logam (MNL)", "IR": "KDB maks 10% , KLB maks 0.1", "TB": "TB maks 4 meter , GSB min 1/2 rumija + 1 meter , JBS 3 meter , JBB 3 meter" },
+            { "Zona": "Zona Pembangkitan Tenaga Listrik (PTL)", "SubZona": "Pembangkitan Tenaga Listrik (PTL)", "IR": "KDB maks 10% , KLB maks 0.2 , KDH min 90% , KTB maks 50%", "TB": "TB maks 60 meter , GSB min rumija + 1 meter" },
+            { "Zona": "Zona Pariwisata (W)", "SubZona": "Pariwisata (W)", "IR": "KDB maks 40% , KLB maks 2.0 , KDH min 60%", "TB": "TB maks 20 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter , JBS 10 meter , JBB 10 meter" },
+            { "Zona": "Zona Perumahan (R)", "SubZona": "Perumahan Kepadatan Tinggi (R-2)", "IR": "KDB maks 80% , KLB maks 2.4 , KDH min 20% , Luas Kaveling min 100 m2", "TB": "TB maks 12 meter , GSB min rumija + 1 meter , Jarak antar bangunan 1 meter" },
+            { "Zona": "Zona Perumahan (R)", "SubZona": "Perumahan Kepadatan Sedang (R-3)", "IR": "KDB maks 70% , KLB maks 2.8 , KDH min 30% , Luas Kaveling min 150 m2 , KTB maks 50%", "TB": "TB maks 16 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Perumahan (R)", "SubZona": "Perumahan Kepadatan Rendah (R-4)", "IR": "KDB maks 65% , KLB maks 2.6 , KDH min 30% , Luas Kaveling min 250 m2 , KTB maks 50%", "TB": "TB maks 16 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Perumahan (R)", "SubZona": "Perumahan Kepadatan Sangat Rendah (R-5)", "IR": "KDB maks 60% , KLB maks 1.8 , KDH min 30% , Luas Kaveling min 350 m2 , KTB maks 50%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Sarana Pelayanan Umum (SPU)", "SubZona": "SPU Skala Kota (SPU-1)", "IR": "KDB maks 60% , KLB maks 4.8 , KDH min 20% , KTB maks 50%", "TB": "TB maks 32 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Sarana Pelayanan Umum (SPU)", "SubZona": "SPU Skala Kecamatan (SPU-2)", "IR": "KDB maks 65% , KLB maks 3.2 , KDH min 20% , KTB maks 50%", "TB": "TB maks 20 meter , GSB min rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Sarana Pelayanan Umum (SPU)", "SubZona": "SPU Skala Kelurahan (SPU-3)", "IR": "KDB maks 70% , KLB maks 3.5 , KDH min 20% , KTB maks 50%", "TB": "TB maks 20 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Sarana Pelayanan Umum (SPU)", "SubZona": "SPU Skala RW (SPU-4)", "IR": "KDB maks 70% , KLB maks 2.1 , KDH min 30% , KTB maks 50%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Ruang Terbuka Non Hijau (RTNH)", "SubZona": "Ruang Terbuka Non Hijau (RTNH)", "IR": "KDB maks 20% , KLB maks 0.2 , KDH min 80%", "TB": "TB maks 8 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Perdagangan dan Jasa (K)", "SubZona": "Perdagangan dan Jasa Skala Kota (K-1)", "IR": "KDB maks 60% , KLB maks 4.8 , KDH min 30% , KTB maks 50%", "TB": "TB maks 32 meter , GSB min rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Perdagangan dan Jasa (K)", "SubZona": "Perdagangan dan Jasa Skala WP (K-2)", "IR": "KDB maks 60% , KLB maks 4.8 , KDH min 30% , KTB maks 50%", "TB": "TB maks 32 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Perdagangan dan Jasa (K)", "SubZona": "Perdagangan dan Jasa Skala SWP (K-3)", "IR": "KDB maks 65% , KLB maks 5.2 , KDH min 30% , KTB maks 50%", "TB": "TB maks 32 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Perkantoran (KT)", "SubZona": "Perkantoran (KT)", "IR": "KDB maks 70% , KLB maks 5.6 , KDH min 30% , KTB maks 50%", "TB": "TB maks 32 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Pengelolaan Persampahan (PP)", "SubZona": "Pengelolaan Persampahan (PP)", "IR": "KDB maks 10% , KLB maks 0.2 , KTB maks 50%", "TB": "TB maks 8 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 15 meter" },
+            { "Zona": "Zona Transportasi (TR)", "SubZona": "Transportasi (TR)", "IR": "KDB maks 70% , KLB maks 5.6 , KDH min 30% , KTB maks 50%", "TB": "TB maks 32 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter , JBS 10 meter , JBB 10 meter" },
+            { "Zona": "Zona Pertahanan dan Keamanan (HK)", "SubZona": "Pertahanan dan Keamanan (HK)", "IR": "KDB maks 70% , KLB maks 2.1 , KDH min 30% , KTB maks 50%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Peruntukan Lainnya (PL)", "SubZona": "Instalasi Pengolahan Air Minum (PL-3)", "IR": "KDB maks 30% , KLB maks 1.2 , KDH min 40%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter" },
+            { "Zona": "Zona Peruntukan Lainnya (PL)", "SubZona": "Pergudangan (PL-6)", "IR": "KDB maks 50% , KLB maks 1.5 , KDH min 30%", "TB": "TB maks 12 meter , GSB min 1/2 rumija + 1 meter , Jarak antar bangunan 3 meter" },
+            { "Zona": "Zona Badan Jalan (BJ)", "SubZona": "Badan Jalan (BJ)", "IR": "KDH min 20%", "TB": "Ketentuan tidak disebutkan spesifik di tabel" }
+        ];
+
+        // ============================================================
+        // CUSTOM DROPDOWN (replaces broken <select> in AutoCAD CEF)
+        // ============================================================
+        var ddOpen = false;
+
+        function buildDropdown() {
+            var container = document.getElementById('ddItems');
+            container.innerHTML = '';
+            for (var i = 0; i < RDTR.length; i++) {
+                var div = document.createElement('div');
+                div.className = 'dropdown-item';
+                div.textContent = RDTR[i].SubZona;
+                div.setAttribute('data-idx', i);
+                div.onclick = function () { selectItem(parseInt(this.getAttribute('data-idx'))); };
+                container.appendChild(div);
+            }
+        }
+
+        function toggleDropdown() {
+            ddOpen = !ddOpen;
+            document.getElementById('ddList').className = ddOpen ? 'dropdown-list open' : 'dropdown-list';
+            if (ddOpen) {
+                document.getElementById('ddSearch').value = '';
+                document.getElementById('ddSearch').focus();
+                filterDropdown('');
+            }
+        }
+
+        function filterDropdown(q) {
+            var items = document.getElementById('ddItems').children;
+            q = q.toLowerCase();
+            for (var i = 0; i < items.length; i++) {
+                items[i].style.display = items[i].textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+            }
+        }
+
+        function selectItem(idx) {
+            var item = RDTR[idx];
+            document.getElementById('ddLabel').textContent = item.SubZona;
+            document.getElementById('ddList').className = 'dropdown-list';
+            ddOpen = false;
+
+            document.getElementById('tag_ZONA').value = item.Zona || "";
+            var kode = item.SubZona.match(/\(([^)]+)\)/);
+            document.getElementById('tag_KODE_ZONA').value = kode ? kode[1] : "";
+            document.getElementById('tag_SUB_ZONA').value = item.SubZona || "";
+
+            // Format Intensitas
+            var ir = (item.IR || "").split(" , ");
+            var irF = "";
+            for (var j = 0; j < ir.length; j++) {
+                if (ir[j].trim()) irF += (j + 1) + ". " + ir[j].trim() + "\n";
+            }
+            document.getElementById('tag_INTENSITAS_RUANG').value = irF.trim();
+
+            // Format Tata Bangunan
+            var tb = (item.TB || "").split(" , ");
+            var tbF = "";
+            for (var k = 0; k < tb.length; k++) {
+                if (tb[k].trim()) tbF += (k + 1) + ". " + tb[k].trim() + "\n";
+            }
+            document.getElementById('tag_TATA_BANGUNAN').value = tbF.trim();
+
+            showToast("✅ " + (kode ? kode[1] : item.SubZona));
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('mousedown', function (e) {
+            var wrap = document.getElementById('ddWrap');
+            if (ddOpen && !wrap.contains(e.target)) {
+                document.getElementById('ddList').className = 'dropdown-list';
+                ddOpen = false;
+            }
+        });
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg; t.style.display = 'block';
+            setTimeout(function () { t.style.display = 'none'; }, 2500);
+        }
+
+        // ============================================================
+        // DIRECT EXECUTION & CLIPBOARD FALLBACK
+        // ============================================================
+        function runInAutoCAD(cmdString, successMsg) {
+            try {
+                // Objek Acad biasa tersedia di AutoCAD JS API
+                if (typeof Acad !== 'undefined' && Acad.editor) {
+                    Acad.editor.executeCommandAsync(cmdString + '\n');
+                    if (successMsg) showToast("✅ " + successMsg);
+                    return;
+                }
+            } catch (e) { console.error(e); }
+
+            // Fallback if direct execution is blocked
+            try {
+                var ta = document.createElement('textarea');
+                ta.value = cmdString;
+                        ta.style.cssText = 'position:fixed;opacity:0;left:-999px';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        showToast("📋 Tersalin! (Auto-Run tidak disupport AutoCAD anda, harap Ctrl+V di CLI)");
+                    } catch (e) {
+                        showToast("⚠️ Gagal menjalankan perintah.");
+                    }
+                }
+
+                function runReplace() {
+                    var inputs = document.querySelectorAll('input, textarea');
+                    var cmds = [];
+                    for (var i = 0; i < inputs.length; i++) {
+                        var el = inputs[i];
+                        if (el.id.indexOf('tag_') === 0 && el.value.trim() !== '') {
+                            var tag = "{{" + el.id.replace('tag_', '') + "}}";
+                            var val = el.value.trim();
+                            val = val.replace(/\\/g, '\\\\');
+                            val = val.replace(/"/g, '\\"');
+                            if (el.tagName === 'TEXTAREA') {
+                                val = val.replace(/\r?\n/g, '\\\\P');
+                            }
+                            cmds.push('(replace-text-tags "' + tag + '" "' + val + '")');
+                        }
+                    }
+                    if (cmds.length === 0) { showToast("⚠️ Isi data dulu!"); return; }
+
+                    var cmd = '(command "_.UNDO" "BEGIN")\n' + cmds.join('\n') + '\n(command "_.UNDO" "END")\n(command "_.REGEN")\n(princ "\\nUpdate tag selesai.")\n(princ)\n';
+
+                    // Show preview
+                    var pv = document.getElementById('preview');
+                    pv.textContent = cmd; pv.style.display = 'block';
+
+                    runInAutoCAD(cmd, "Mengubah teks di Layout...");
+                }
+
+                function runCmdAuto(cmdName) {
+                    runInAutoCAD(cmdName, "Menjalankan " + cmdName + "...");
+                }
+
+                function selectPreview() {
+                    var pv = document.getElementById('preview');
+                    var range = document.createRange();
+                    range.selectNodeContents(pv);
+                    var sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+
+                // ============================================================
+                // INIT
+                // ============================================================
+                buildDropdown();
+    </script>
+</body>
+
+</html>
