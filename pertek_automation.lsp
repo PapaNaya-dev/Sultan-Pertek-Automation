@@ -1,8 +1,8 @@
-;; SULTAN PERTEK v6.1 - DXF NATIVE + ESCAPE-AWARE
+;; PERTEK AUTOMATION v6.4 - DXF NATIVE + ESCAPE-AWARE
 ;; Fixed: Handles \{\{ \}\} braces in MText DXF storage
 (vl-load-com)
 
-(setq *pertek-ver* "6.1")
+(setq *pertek-ver* "6.4")
 (setq *pertek-root* "D:/project_eric/CAD")
 (setq *pertek-loader-js* (strcat *pertek-root* "/ui/loader.js"))
 
@@ -11,13 +11,13 @@
   (setvar "SECUREREMOTEACCESS" 0)
   (setvar "TRUSTEDDOMAINS" (strcat (getvar "TRUSTEDDOMAINS") ";" *pertek-root* "/*"))
   (command "._webload" "L" *pertek-loader-js*)
-  (princ (strcat "\n[SULTAN PERTEK v" *pertek-ver* "] Dashboard loaded."))
+  (princ (strcat "\n[PERTEK AUTOMATION v" *pertek-ver* "] Dashboard loaded."))
   (princ)
 )
 
 ;;; ===== VERSION CHECK =====
 (defun c:pertekver ()
-  (princ (strcat "\n>>> SULTAN PERTEK v" *pertek-ver* " aktif <<<"))
+  (princ (strcat "\n>>> PERTEK AUTOMATION v" *pertek-ver* " aktif <<<"))
   (princ)
 )
 
@@ -304,10 +304,12 @@
   best
 )
 
-;;; ===== SYNCVP: Find nearest polyline in Model Space =====
-(defun syncvp-nearest-poly (pt / ss i en obj pm px bl tr cp d dmin best)
-  (setq ss (ssget "_X" '((0 . "LWPOLYLINE") (410 . "Model"))))
-  (setq best nil dmin 1e12)
+;;; ===== SYNCVP: Find nearest polyline in Model Space (Fast Layer Filter) =====
+(defun syncvp-nearest-poly (pt / ss i en obj pm px bl tr cp d best-inside dmin-inside best-outside dmin-outside)
+  ;; HANYA mencari polyline yang ada di layer FRAME_VP untuk menghindari lag parah!
+  (setq ss (ssget "_X" '((0 . "LWPOLYLINE") (8 . "FRAME_VP") (410 . "Model"))))
+  (setq best-inside nil dmin-inside 1e12)
+  (setq best-outside nil dmin-outside 1e12)
   (if ss
     (repeat (setq i (sslength ss))
       (setq en (ssname ss (setq i (1- i))))
@@ -318,17 +320,42 @@
           (setq tr (vlax-safearray->list px))
           (setq cp (list (/ (+ (car bl) (car tr)) 2.0) (/ (+ (cadr bl) (cadr tr)) 2.0)))
           (setq d (distance pt cp))
-          (if (< d dmin) (progn (setq dmin d) (setq best en)))
+          ;; Filter out tiny polylines (like dimension arrows)
+          (if (and (> (- (car tr) (car bl)) 5.0) (> (- (cadr tr) (cadr bl)) 5.0))
+            (progn
+              ;; Check if the text point is INSIDE the bounding box
+              (if (and (>= (car pt) (car bl)) (<= (car pt) (car tr))
+                       (>= (cadr pt) (cadr bl)) (<= (cadr pt) (cadr tr)))
+                ;; Inside
+                (if (< d dmin-inside) (progn (setq dmin-inside d) (setq best-inside en)))
+                ;; Outside
+                (if (< d dmin-outside) (progn (setq dmin-outside d) (setq best-outside en)))
+              )
+            )
+          )
         )
       )
+    )
+  )
+  (if best-inside best-inside best-outside)
+)
+
+;;; ===== HELPER: Snap Scale to Standard Map Scales =====
+(defun snap-scale (val / stds best diff cdiff)
+  (setq stds '(100 150 200 250 300 400 500 600 750 800 900 1000 1250 1500 2000 2500 3000 4000 5000 7500 10000))
+  (setq best (car stds) diff (abs (- val best)))
+  (foreach s (cdr stds)
+    (setq cdiff (abs (- val s)))
+    (if (< cdiff diff)
+      (progn (setq best s) (setq diff cdiff))
     )
   )
   best
 )
 
 ;;; ===== SYNCVP MAIN =====
-(defun c:syncvp (/ doc lname ss i en tx kid pt ve vo ssm j me mt mkid mp box pm px bl tr cp lk)
-  (princ "\n=== SYNC VIEWPORT (v6.2) ===")
+(defun c:syncvp (/ doc lname ss i en tx kid pt ve vo ssm j me mt mkid mp box pm px bl tr cp lk v-scale scale-raw scale-snapped exact-v-scale num tag-to-replace)
+  (princ "\n=== SYNC VIEWPORT (v6.4) ===")
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
 
   (vlax-for lay (vla-get-Layouts doc)
@@ -396,6 +423,25 @@
                                   (command "_.pspace")
                                   (if lk (vla-put-DisplayLocked vo :vlax-true))
                                   (princ " -> SYNCED!")
+
+                                  ;; AUTOMATIC SCALE REPLACEMENT (ROUNDED & EXACT)
+                                  (if (vl-string-search "KOTAK_" kid)
+                                    (progn
+                                      (setq v-scale (vla-get-CustomScale vo))
+                                      (setq scale-raw (fix (+ 0.5 (* v-scale 1000.0))))
+                                      (setq scale-snapped (snap-scale scale-raw))
+                                      
+                                      ;; Force viewport scale to be mathematically exact
+                                      (setq exact-v-scale (/ scale-snapped 1000.0))
+                                      (vla-put-CustomScale vo exact-v-scale)
+
+                                      (setq num (substr kid 7))
+                                      (setq tag-to-replace (strcat "{{SKALA_PETA" num "}}"))
+                                      (replace-text-tags tag-to-replace (strcat "1:" (itoa scale-snapped)))
+                                      (princ (strcat " [Skala " tag-to-replace " disempurnakan ke -> 1:" (itoa scale-snapped) "]"))
+                                    )
+                                  )
+
                                   (setq j (sslength ssm))
                                 )
                                 (princ "\n   -> No polyline nearby!")
@@ -419,6 +465,23 @@
     )
   )
   (princ "\n\n=== SYNC SELESAI ===")
+  (princ)
+)
+
+;;; ===== EXPLODE POLYLINES (SAFE LAYER MODE) =====
+;;; Mem-bypass FRAME_VP sehingga sangat cepat (0 lag)
+(defun c:xpoly (/ ss)
+  (princ "\n=== EXPLODE POLYLINE (Abaikan FRAME_VP) ===")
+  (setq ss (ssget "_X" '((0 . "LWPOLYLINE,POLYLINE") (-4 . "<NOT") (8 . "FRAME_VP") (-4 . "NOT>") (410 . "Model"))))
+  (if ss
+    (progn
+      (setvar "QAFLAGS" 1)
+      (command "_.EXPLODE" ss "")
+      (setvar "QAFLAGS" 0)
+      (princ (strcat "\nBerhasil explode " (itoa (sslength ss)) " polyline (Layer FRAME_VP aman dari explode)."))
+    )
+    (princ "\nTidak ada polyline di Model yang bisa di-explode.")
+  )
   (princ)
 )
 
@@ -604,7 +667,7 @@
 )
 
 ;;; ===== AUTO-INIT =====
-(setq *pertek-ver* "6.3")
+(setq *pertek-ver* "6.4")
 (c:pertekui)
-(princ (strcat "\n  SULTAN PERTEK v" *pertek-ver* " LOADED OK."))
+(princ (strcat "\n  PERTEK AUTOMATION v" *pertek-ver* " LOADED OK."))
 (princ)

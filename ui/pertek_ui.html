@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Sultan Pertek Dashboard v6.3</title>
+    <title>Pertek Automation Dashboard v6.4</title>
     <style>
         :root {
             --glass-bg: rgba(255, 255, 255, 0.03);
@@ -286,13 +286,13 @@
 <body>
 
     <div class="header">
-        <h1>SULTAN PERTEK v6.3</h1>
+        <h1>PERTEK AUTOMATION v6.4</h1>
         <div class="sub">by @erichosang — DXF Native + Escape Aware</div>
     </div>
 
     <div class="help">
         <b>Cara Pakai:</b> Isi form → klik <b>Salin LISP</b> → di AutoCAD: <code>Ctrl+V</code> → Enter<br>
-        Perintah di AutoCAD: <code>PICKCOORDS</code> <code>SYNCVP</code> <code>BROWSEQR</code> <code>AUTOGRID</code>
+        Perintah di AutoCAD: <code>PICKCOORDS</code> <code>XPOLY</code> <code>SYNCVP</code> <code>BROWSEQR</code> <code>AUTOGRID</code>
         <code>BATCHPLOT</code>
     </div>
 
@@ -362,13 +362,14 @@
     <div style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 10px;">
         <button class="btn btn-main" onclick="runReplace()">🚀 1. Eksekusi Replace Teks</button>
         <div style="display: flex; gap: 10px;">
-            <button class="btn" style="flex: 1;" onclick="runCmdAuto('AUTOGRID')">🌐 2. Auto Grid</button>
-            <button class="btn" style="flex: 1;" onclick="runCmdAuto('SYNCVP')">📦 3. Sync Viewport</button>
+            <button class="btn btn-sub" style="flex: 1;" onclick="runCmdAuto('XPOLY')">💥 2. Explode Poly</button>
+            <button class="btn btn-sub" style="flex: 1;" onclick="runCmdAuto('SYNCVP')">📦 3. Sync Viewport</button>
         </div>
         <div style="display: flex; gap: 10px;">
-            <button class="btn" style="flex: 1;" onclick="runCmdAuto('BROWSEQR')">📡 4. Insert QR</button>
-            <button class="btn" style="flex: 1;" onclick="runCmdAuto('BATCHPLOT')">🖨️ 5. Plot PDF</button>
+            <button class="btn btn-sub" style="flex: 1;" onclick="runCmdAuto('AUTOGRID')">🌐 4. Auto Grid</button>
+            <button class="btn btn-sub" style="flex: 1;" onclick="runCmdAuto('BROWSEQR')">📡 5. Insert QR</button>
         </div>
+        <button class="btn btn-sub" onclick="runCmdAuto('BATCHPLOT')">🖨️ 6. Plot PDF Semua Layout</button>
         <div class="preview" id="preview" onclick="selectPreview()"></div>
     </div>
 
